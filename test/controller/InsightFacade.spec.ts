@@ -1,7 +1,7 @@
 import { IInsightFacade, InsightDatasetKind, InsightResult } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
-import {InsightError} from "../../src/controller/IInsightFacade";
+import { InsightError } from "../../src/controller/IInsightFacade";
 
 import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
@@ -28,37 +28,31 @@ describe("InsightFacade", function () {
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
 	});
-	
+
 	beforeEach("fresh facade & empty disk", async () => {
-		await clearDisk();           // 
-		facade = new InsightFacade(); // 
+		await clearDisk(); //
+		facade = new InsightFacade(); //
 	});
 
 	describe("AddDataset", function () {
 		it("should reject with  an empty dataset id", async function () {
-			await expect(
-				facade.addDataset("", sections, InsightDatasetKind.Sections)
-			).to.be.rejectedWith(InsightError);
+			await expect(facade.addDataset("", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
 		});
 
 		it("should reject with a whitespace id", async function () {
-			await expect(
-				facade.addDataset(" ", sections, InsightDatasetKind.Sections)
-			).to.be.rejectedWith(InsightError);
+			await expect(facade.addDataset(" ", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
 		});
-		
+
 		it("should reject with  an underscore in dataset id", async function () {
-				await expect(
-					facade.addDataset("_", sections, InsightDatasetKind.Sections)
-				).to.be.rejectedWith(InsightError);
-			});
+			await expect(facade.addDataset("_", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+		});
 
 		it("should reject duplicate id", async () => {
 			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			try {
 				const res = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				expect.fail("Should have thrown!");
-			} catch(err) {
+			} catch (err) {
 				expect(err).to.be.an.instanceOf(InsightError); // idk
 			}
 		});
@@ -118,7 +112,6 @@ describe("InsightFacade", function () {
 				throw new Error(`In PerformQuery Before hook, dataset(s) failed to be added. \n${err}`);
 			}
 		});
-
 
 		after(async function () {
 			await clearDisk();
