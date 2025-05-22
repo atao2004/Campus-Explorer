@@ -50,7 +50,7 @@ describe("InsightFacade", function () {
 		it("should reject duplicate id", async () => {
 			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			try {
-				const res = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				expect.fail("Should have thrown!");
 			} catch (err) {
 				expect(err).to.be.an.instanceOf(InsightError); // idk
@@ -81,6 +81,7 @@ describe("InsightFacade", function () {
 			let result: InsightResult[] = []; // dummy value before being reassigned
 			try {
 				result = await facade.performQuery(input);
+				expect(result).to.deep.equal(expected);
 			} catch (err) {
 				if (!errorExpected) {
 					expect.fail(`performQuery threw unexpected error: ${err}`);

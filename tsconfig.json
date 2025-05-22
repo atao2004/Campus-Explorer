@@ -2,6 +2,7 @@
 	"extends": "@tsconfig/node23/tsconfig.json",
 	"compilerOptions": {
 		"outDir": "dist",
+		"esModuleInterop": true,
 		"noImplicitAny": true,
 		"removeComments": true,
 		"preserveConstEnums": true,
