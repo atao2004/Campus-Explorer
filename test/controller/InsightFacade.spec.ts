@@ -59,7 +59,7 @@ describe("InsightFacade", function () {
 				const res = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				expect.fail("Should have thrown!");
 			} catch(err) {
-				expect(err).to.be.an.instanceOf(InsightError);
+				expect(err).to.be.an.instanceOf(InsightError); // idk
 			}
 		});
 		it("successfully adds a valid sections dataset", async () => {
