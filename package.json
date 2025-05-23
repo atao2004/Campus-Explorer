@@ -16,7 +16,6 @@
 		"fs-extra": "11.1.0",
 		"http-status-codes": "2.3.0",
 		"jszip": "^3.10.1",
-		"jzip": "^1.0.0",
 		"parse5": "7.1.2"
 	},
 	"devDependencies": {

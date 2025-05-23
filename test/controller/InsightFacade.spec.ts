@@ -223,7 +223,6 @@ describe("InsightFacade", function () {
 	});
 
 	describe("removeDataset()", () => {
-
 		before(async function () {
 			// This block runs once and loads the datasets.
 			sections = await getContentFromArchives("pair.zip");
