@@ -35,6 +35,7 @@ describe("InsightFacade", function () {
 	});
 
 	describe("AddDataset", function () {
+		// invalid dataset ids
 		it("should reject with  an empty dataset id", async function () {
 			await expect(facade.addDataset("", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
 		});
@@ -47,6 +48,10 @@ describe("InsightFacade", function () {
 			await expect(facade.addDataset("_", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
 		});
 
+		it("should reject with  an underscore somewhere in dataset id", async function () {
+			await expect(facade.addDataset("hi_hi", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+		});
+
 		it("should reject duplicate id", async () => {
 			await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			try {
@@ -56,10 +61,234 @@ describe("InsightFacade", function () {
 				expect(err).to.be.an.instanceOf(InsightError); // idk
 			}
 		});
+		//valid dataset id
 		it("successfully adds a valid sections dataset", async () => {
 			const ids = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 			expect(ids).to.deep.equal(["ubc"]);
 		});
+		it("successfully adds a valid sections dataset", async () => {
+			const ids = await facade.addDataset("123", sections, InsightDatasetKind.Sections);
+			expect(ids).to.deep.equal(["123"]);
+		});
+
+		//content
+
+		// empty string
+		it("empty content string", async () => {
+			await expect(facade.addDataset("ubc", "", InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+		});
+		// not base64
+		it("not in base64", async () => {
+			await expect(facade.addDataset("ubc", "notbase64", InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+		});
+		it("should reject a non-zip file", async () => {
+			await expect(
+				facade.addDataset("ubc", Buffer.from("hello").toString("base64"), InsightDatasetKind.Sections)
+			).to.be.rejectedWith(InsightError);
+		});
+
+		it("valid zip, no courses", async () => {
+			const content = await getContentFromArchives("invalid_course.zip");
+			await expect(facade.addDataset("ubc", content, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+		});
+
+		it("non existant zip", async () => {
+			const content = await getContentFromArchives("wtf.zip");
+			await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+			try {
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("valip zip, valid course, but empty", async () => {
+			const content = await getContentFromArchives("empty_course.zip");
+			await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+			try {
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("valid zip, valid course, but empty", async () => {
+			const content = await getContentFromArchives("empty_course.zip");
+			await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+			try {
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("course is a readme.txt", async () => {
+			const content = await getContentFromArchives("readme.zip");
+			await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+			try {
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("only one valid section, rest is junk", async () => {
+			const content = await getContentFromArchives("only_one_valid_section.zip");
+			await facade.addDataset("uoft", content, InsightDatasetKind.Sections);
+			try {
+				const ids = await facade.addDataset("uoft", sections, InsightDatasetKind.Sections);
+				expect(ids).to.deep.equal(["uoft"]);
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		it("valid zip, valid course", async () => {
+			const content = await getContentFromArchives("pair.zip");
+			const ids = await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+			expect(ids).to.deep.equal(["ubc"]);
+		});
+
+		it("valid zip, not JSON course", async () => {
+			const content = await getContentFromArchives("not_json_course.zip");
+			try {
+				await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+		it("valid zip, not courses folder inside", async () => {
+			const content = await getContentFromArchives("not_courses_path.zip");
+			try {
+				await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+
+		// one valid course file, one invalid course file
+		// one valid section, one invalid section
+		// test 0 valid sec and 1 valid sec, and 1 valid sec+ 1 invalid sec
+		it("one valid course, one invalid course", async () => {
+			const content = await getContentFromArchives("two_courses.zip");
+			try {
+				const ids = await facade.addDataset("wow1", content, InsightDatasetKind.Sections);
+				expect(ids).to.deep.equal(["wow1"]);
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
+		it("should not reject counter-intuitive empty string field in section", async () => {
+			const content = await getContentFromArchives("empty_string_field.zip");
+			try {
+				const ids = await facade.addDataset("wow", content, InsightDatasetKind.Sections);
+				expect(ids).to.deep.equal(["wow"]);
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
+		it("should not reject data type mismatch in section (string->number)", async () => {
+			const content = await getContentFromArchives("data_type_mismatch.zip");
+			try {
+				const ids = await facade.addDataset("uofA", content, InsightDatasetKind.Sections);
+				expect(ids).to.deep.equal(["uofA"]);
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
+		it("should not data type mismatch in section part 2(number -> string)", async () => {
+			const content = await getContentFromArchives("data_type_mismatch_1.zip");
+			try {
+				const ids = await facade.addDataset("uofB", content, InsightDatasetKind.Sections);
+				expect(ids).to.deep.equal(["uofB"]);
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
+
+		//kind argument
+		it("should reject with invalid kind", async () => {
+			try {
+				await facade.addDataset("ubc", sections, "invalid" as InsightDatasetKind);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.an.instanceOf(InsightError);
+			}
+		});
+	});
+
+	describe("removeDataset()", () => {
+
+		before(async function () {
+			// This block runs once and loads the datasets.
+			sections = await getContentFromArchives("pair.zip");
+
+			// Just in case there is anything hanging around from a previous run of the test suite
+			await clearDisk();
+		});
+
+		beforeEach("fresh facade & empty disk", async () => {
+			await clearDisk(); //
+			facade = new InsightFacade(); //
+		});
+
+		it("should reject removal of an empty id", async () => {
+			try {
+				await facade.removeDataset("");
+				expect.fail('removeDataset("") should have thrown InsightError');
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
+
+		it("should reject removal of an id that was never added", async () => {
+			try {
+				await facade.removeDataset("nonexistent");
+				expect.fail("removeDataset(nonexistent) should have thrown NotFoundError");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
+
+		// 	it("should remove a dataset that was previously added", async () => {
+		// 		// 1) add
+		// 		const addResult = await facade.addDataset("ubc", base64Zip, InsightDatasetKind.Sections);
+		// 		expect(addResult).to.equal("ubc");
+
+		// 		// 2) remove
+		// 		const removeResult = await facade.removeDataset("ubc");
+		// 		expect(removeResult).to.equal("ubc");
+
+		// 		// 3) after removal, querying should behave as if it was never added
+		// 		try {
+		// 			await facade.removeDataset("ubc");
+		// 			expect.fail("Second removeDataset should have thrown NotFoundError");
+		// 		} catch (err) {
+		// 			expect(err).to.be.instanceOf(InsightError);
+		// 		}
+
+		// 		// 4) any queries on that dataset should also fail
+		// 		try {
+		// 			await facade.performQuery({ WHERE: { IS: { dept: "CPSC" } }, OPTIONS: { COLUMNS: ["dept"], ORDER: "dept" } });
+		// 			// assuming your performQuery would now either return [] or reject;
+		// 			// adjust to your spec (if it throws a NotFoundError, catch it instead)
+		// 		} catch (err) {
+		// 			expect(err).to.be.instanceOf(InsightError);
+		// 		}
+		// 	});
+
+		// 	it("should allow re-adding a dataset after removal", async () => {
+		// 		// add → remove → add again should succeed
+		// 		await facade.addDataset(validId, base64Zip, InsightDatasetKind.Sections);
+		// 		await facade.removeDataset(validId);
+		// 		const secondAdd = await facade.addDataset(validId, base64Zip, InsightDatasetKind.Sections);
+		// 		expect(secondAdd).to.equal(validId);
+		// 	});
 	});
 
 	describe("PerformQuery", function () {
