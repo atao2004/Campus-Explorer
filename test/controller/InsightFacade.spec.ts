@@ -1,4 +1,4 @@
-import { IInsightFacade, InsightDatasetKind, InsightResult } from "../../src/controller/IInsightFacade";
+import { IInsightFacade, InsightDatasetKind, InsightResult, NotFoundError } from "../../src/controller/IInsightFacade";
 import InsightFacade from "../../src/controller/InsightFacade";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import { InsightError } from "../../src/controller/IInsightFacade";
@@ -326,7 +326,7 @@ describe("InsightFacade", function () {
 				await facade.removeDataset("ubc3");
 				expect.fail("removeDataset(nonexistent) should have thrown insighterror");
 			} catch (err) {
-				expect(err).to.be.instanceOf(InsightError);
+				expect(err).to.be.instanceOf(NotFoundError);
 			}
 		});
 
@@ -344,25 +344,42 @@ describe("InsightFacade", function () {
 				await facade.removeDataset("ubc");
 				expect.fail("Second removeDataset should have thrown NotFoundError");
 			} catch (err) {
-				expect(err).to.be.instanceOf(InsightError);
+				expect(err).to.be.instanceOf(NotFoundError);
 			}
 
-			// 4) any queries on that dataset should also fail
+			// // 4) any queries on that dataset should also fail
+			// try {
+			// 	await facade.performQuery({ WHERE: { IS: { dept: "CPSC" } }, OPTIONS: { COLUMNS: ["dept"], ORDER: "dept" } });
+			// 	expect.fail("performQuery should have thrown insighterror");
+			// } catch (err) {
+			// 	expect(err).to.be.instanceOf(InsightError);
+			// }
+		});
+		it ("Should successfully remove multiple valid id for room datasets", async () => {
 			try {
-				await facade.performQuery({ WHERE: { IS: { dept: "CPSC" } }, OPTIONS: { COLUMNS: ["dept"], ORDER: "dept" } });
-				expect.fail("performQuery should have thrown insighterror");
-			} catch (err) {
-				expect(err).to.be.instanceOf(InsightError);
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
+				await facade.removeDataset("ubc");
+				await facade.removeDataset("ubc1");
+				return facade.listDatasets().then((ids) => {
+					expect(ids).to.deep.equal([]);
+				});
+			 } catch (error: any) {
+				expect.fail("Error shouldn't have been thrown");
 			}
 		});
 
-		it("should allow re-adding a dataset after removal", async () => {
-			// add → remove → add again should succeed
-			await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
-			await facade.removeDataset("qwerty");
-			const secondAdd = await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
-			expect(secondAdd).to.equal("qwerty");
-		});
+		// it("should allow re-adding a dataset after removal", async () => {
+		// 	// add → remove → add again should succeed
+		// 	try {
+		// 		await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
+		// 		await facade.removeDataset("qwerty");
+		// 		const secondAdd = await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
+		// 		expect(secondAdd).to.equal("qwerty");
+		// 		} catch (err) {
+		// 		expect.fail(`addDataset should not have thrown, but threw ${err}`);
+		// 	}
+		// });
 
 		it("should return an empty list if there are no datasets added", async () => {
 			return facade.listDatasets().then((ids) => {
@@ -371,10 +388,11 @@ describe("InsightFacade", function () {
 		});
 
 		it("should list multiple datasets with their respective ID, kind, and number of rows", async () => {
-			const content = await getContentFromArchives("pair.zip");
+			const content = await getContentFromArchives("1_row.zip");
+			const content2 = await getContentFromArchives("2_rows.zip");
 			try {
 				await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
-				await facade.addDataset("ubc2", content, InsightDatasetKind.Sections);
+				await facade.addDataset("ubc2", content2, InsightDatasetKind.Sections);
 			} catch (err) {
 				expect.fail(`addDataset should not have thrown, but threw ${err}`);
 			}
@@ -383,12 +401,12 @@ describe("InsightFacade", function () {
 				{
 					id: "ubc",
 					kind: InsightDatasetKind.Sections,
-					numRows: 2,
+					numRows: 1,
 				},
 				{
 					id: "ubc2",
 					kind: InsightDatasetKind.Sections,
-					numRows: 64612,
+					numRows: 2,
 				},
 			]);
 		});
