@@ -355,7 +355,7 @@ describe("InsightFacade", function () {
 			// 	expect(err).to.be.instanceOf(InsightError);
 			// }
 		});
-		it ("Should successfully remove multiple valid id for room datasets", async () => {
+		it("Should successfully remove multiple valid id for room datasets", async () => {
 			try {
 				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
@@ -364,8 +364,8 @@ describe("InsightFacade", function () {
 				return facade.listDatasets().then((ids) => {
 					expect(ids).to.deep.equal([]);
 				});
-			 } catch (error: any) {
-				expect.fail("Error shouldn't have been thrown");
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
 			}
 		});
 
