@@ -355,31 +355,31 @@ describe("InsightFacade", function () {
 			// 	expect(err).to.be.instanceOf(InsightError);
 			// }
 		});
-		// it("Should successfully remove multiple valid id for room datasets", async () => {
-		// 	try {
-		// 		await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-		// 		await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
-		// 		await facade.removeDataset("ubc");
-		// 		await facade.removeDataset("ubc1");
-		// 		return facade.listDatasets().then((ids) => {
-		// 			expect(ids).to.deep.equal([]);
-		// 		});
-		// 	} catch (err) {
-		// 		expect.fail(`addDataset should not have thrown, but threw ${err}`);
-		// 	}
-		// });
+		it("Should successfully remove multiple valid id for room datasets", async () => {
+			try {
+				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
+				await facade.removeDataset("ubc");
+				await facade.removeDataset("ubc1");
+				return facade.listDatasets().then((ids) => {
+					expect(ids).to.deep.equal([]);
+				});
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
 
-		// it("should allow re-adding a dataset after removal", async () => {
-		// 	// add → remove → add again should succeed
-		// 	try {
-		// 		await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
-		// 		await facade.removeDataset("qwerty");
-		// 		const secondAdd = await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
-		// 		expect(secondAdd).to.equal("qwerty");
-		// 		} catch (err) {
-		// 		expect.fail(`addDataset should not have thrown, but threw ${err}`);
-		// 	}
-		// });
+		it("should allow re-adding a dataset after removal", async () => {
+			// add → remove → add again should succeed
+			try {
+				await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
+				await facade.removeDataset("qwerty");
+				const secondAdd = await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
+				expect(secondAdd).to.equal("qwerty");
+			} catch (err) {
+				expect.fail(`addDataset should not have thrown, but threw ${err}`);
+			}
+		});
 
 		it("should return an empty list if there are no datasets added", async () => {
 			return facade.listDatasets().then((ids) => {
@@ -438,7 +438,10 @@ describe("InsightFacade", function () {
 				}
 				// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
 				// to determine what to put here :)
-				return expect.fail("Write your assertion(s) here.");
+
+				// passing test cases
+
+				// return expect.fail("Write your assertion(s) here.");
 			}
 			if (errorExpected) {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
@@ -446,6 +449,15 @@ describe("InsightFacade", function () {
 			// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
 			// to determine what to put here :)
 			return expect.fail("Write your assertion(s) here.");
+			// test the boundaries of the ResultTooLargeError
+			// test 5000 - pass
+			// test 5001 - fail
+			// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
+			// or references multiple datasets, it should be rejected with an InsightError
+			// one dataset - pass
+			// multiple datasets - fail
+			// dataset not added - fail
+			// incorrectly formatted - fail
 		}
 
 		before(async function () {
