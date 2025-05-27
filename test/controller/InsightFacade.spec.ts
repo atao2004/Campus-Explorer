@@ -166,7 +166,7 @@ describe("InsightFacade", function () {
 			const content = await getContentFromArchives("readme1.zip");
 			//await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
 			try {
-				const ids = await facade.addDataset("bbc", content, InsightDatasetKind.Sections);
+				await facade.addDataset("bbc", content, InsightDatasetKind.Sections);
 				expect.fail("Should have thrown!");
 			} catch (err) {
 				expect(err).to.be.an.instanceOf(InsightError);
