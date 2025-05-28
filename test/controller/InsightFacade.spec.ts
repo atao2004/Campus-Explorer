@@ -322,18 +322,15 @@ describe("InsightFacade", function () {
 			}
 		});
 
-		it("should remove a dataset that was previously added", async () => {
-			// 1) add
-			const addResult = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-			expect(addResult).to.equal(["ubc"]);
+		it("should remove a dataset that was previously removed", async () => {
+			const addResult = await facade.addDataset("fdsa", sections, InsightDatasetKind.Sections);
+			expect(addResult).to.equal(["fdsa"]);
 
-			// 2) remove
-			const removeResult = await facade.removeDataset("ubc");
-			expect(removeResult).to.deep.equal("ubc");
+			const removeResult = await facade.removeDataset("fdsa");
+			expect(removeResult).to.deep.equal("fdsa");
 
-			// 3) after removal, querying should behave as if it was never added
 			try {
-				await facade.removeDataset("ubc");
+				await facade.removeDataset("fdsa");
 				expect.fail("Second removeDataset should have thrown NotFoundError");
 			} catch (err) {
 				expect(err).to.be.instanceOf(NotFoundError);
@@ -347,7 +344,7 @@ describe("InsightFacade", function () {
 			// 	expect(err).to.be.instanceOf(InsightError);
 			// }
 		});
-		it("Should successfully remove multiple valid id for room datasets", async () => {
+		it("Should successfully remove multiple valid id datasets", async () => {
 			try {
 				await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
@@ -383,7 +380,7 @@ describe("InsightFacade", function () {
 			const content = await getContentFromArchives("1_row.zip");
 			const content2 = await getContentFromArchives("2_rows.zip");
 			try {
-				await facade.addDataset("ubc", content, InsightDatasetKind.Sections);
+				await facade.addDataset("ubc3", content, InsightDatasetKind.Sections);
 				await facade.addDataset("ubc2", content2, InsightDatasetKind.Sections);
 			} catch (err) {
 				expect.fail(`addDataset should not have thrown, but threw ${err}`);
@@ -392,17 +389,13 @@ describe("InsightFacade", function () {
 			// We expect exactly two entries, but order may vary:
 			expect(list).to.have.length(2);
 			expect(list).to.deep.include.members([
-				{ id: "ubc", kind: InsightDatasetKind.Sections, numRows: 1 },
+				{ id: "ubc3", kind: InsightDatasetKind.Sections, numRows: 1 },
 				{ id: "ubc2", kind: InsightDatasetKind.Sections, numRows: 2 },
 			]);
 		});
 	});
 
 	describe("PerformQuery", function () {
-		beforeEach("fresh facade & empty disk", async () => {
-			await clearDisk(); //
-			facade = new InsightFacade(); //
-		});
 		/**
 		 * Loads the TestQuery specified in the test name and asserts the behaviour of performQuery.
 		 *
@@ -425,42 +418,27 @@ describe("InsightFacade", function () {
 				if (!errorExpected) {
 					expect.fail(`performQuery threw unexpected error: ${err}`);
 				}
-				// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
-				// to determine what to put here :)
-				//expect(result).to.deep.equal(expected); // might need to use members.equals + length.equals
-
-				expect(result.length).to.equal((expected as InsightResult[]).length);
-
-				expect(result).to.have.deep.members(expected as InsightResult[]);
-
-				// passing test cases
-				// test the boundaries of the ResultTooLargeError
-				// test 5000 - pass
-
-				// one dataset - pass
-
-				// return expect.fail("Write your assertion(s) here.");
+				if (expected === "ResultTooLargeError") {
+					expect(errorExpected).to.be.instanceOf(ResultTooLargeError);
+				} else if (expected === "InsightError") {
+					expect(errorExpected).to.be.instanceOf(InsightError);
+				} else {
+					expect.fail("Unexpected error");
+				}
+				return;
 			}
+
 			if (errorExpected) {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
-			// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
-			// to determine what to put here :)
-			//return expect.fail("Write your assertion(s) here.");
-			// test the boundaries of the ResultTooLargeError
-			// test 5001 - fail
-			if (expected === "ResultTooLargeError") {
-				expect(errorExpected).to.be.instanceOf(ResultTooLargeError);
-			} else if (expected === "InsightError") {
-				expect(errorExpected).to.be.instanceOf(InsightError);
-			} else {
-				expect.fail("Unexpected error");
-			}
-			return;
+			expect(result.length).to.equal((expected as InsightResult[]).length);
+			// order doesnt matter
+			expect(result).to.have.deep.members(expected as InsightResult[]);
 		}
 
 		before(async function () {
 			facade = new InsightFacade();
+			await clearDisk();
 
 			// Add the datasets to InsightFacade once.
 			// Will *fail* if there is a problem reading ANY dataset.
