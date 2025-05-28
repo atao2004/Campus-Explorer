@@ -419,9 +419,9 @@ describe("InsightFacade", function () {
 					expect.fail(`performQuery threw unexpected error: ${err}`);
 				}
 				if (expected === "ResultTooLargeError") {
-					expect(errorExpected).to.be.instanceOf(ResultTooLargeError);
+					expect(err).to.be.instanceOf(ResultTooLargeError);
 				} else if (expected === "InsightError") {
-					expect(errorExpected).to.be.instanceOf(InsightError);
+					expect(err).to.be.instanceOf(InsightError);
 				} else {
 					expect.fail("Unexpected error");
 				}
