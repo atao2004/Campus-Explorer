@@ -331,10 +331,10 @@ describe("InsightFacade", function () {
 
 		it("should remove a dataset that was previously removed", async () => {
 			const addResult = await facade.addDataset("fdsa", sections, InsightDatasetKind.Sections);
-			expect(addResult).to.equal(["fdsa"]);
+			expect(addResult).to.deep.equal(["fdsa"]);
 
 			const removeResult = await facade.removeDataset("fdsa");
-			expect(removeResult).to.deep.equal("fdsa");
+			expect(removeResult).to.equal("fdsa");
 
 			try {
 				await facade.removeDataset("fdsa");
@@ -383,7 +383,7 @@ describe("InsightFacade", function () {
 			});
 		});
 
-		it("should list multiple datasets with their respective ID, kind, and number of rows", async () => {
+		it("should list multiple datasets with their ID, kind, and number of rows", async () => {
 			const content = await getContentFromArchives("1_row.zip");
 			const content2 = await getContentFromArchives("2_rows.zip");
 			try {
