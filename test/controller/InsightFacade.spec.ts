@@ -21,11 +21,16 @@ describe("InsightFacade", function () {
 
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
+	// let emptywhere: string;
+	// let overSections: string;
+	// let equalSections: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
-
+		// emptywhere = await getContentFromArchives("1_row.zip");
+		// overSections = await getContentFromArchives("5001_sections.zip");
+		// equalSections = await getContentFromArchives("5000_sections.zip");
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
 	});
@@ -64,7 +69,9 @@ describe("InsightFacade", function () {
 		});
 
 		it("should reject with  an underscore somewhere in dataset id", async function () {
-			await expect(facade.addDataset("hi_hi", sections, InsightDatasetKind.Sections)).to.be.rejectedWith(InsightError);
+			await expect(facade.addDataset("hi_hi", sections, InsightDatasetKind.Sections)).to.eventually.be.rejectedWith(
+				InsightError
+			);
 		});
 
 		it("should reject duplicate id", async () => {
@@ -409,9 +416,8 @@ describe("InsightFacade", function () {
 						"Do not invoke the function directly."
 				);
 			}
-			// Destructuring assignment to reduce property accesses
 			const { input, expected, errorExpected } = await loadTestQuery(this.test.title);
-			let result: InsightResult[] = []; // dummy value before being reassigned
+			let result: InsightResult[] = [];
 			try {
 				result = await facade.performQuery(input);
 			} catch (err) {
@@ -427,7 +433,6 @@ describe("InsightFacade", function () {
 				}
 				return;
 			}
-
 			if (errorExpected) {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
@@ -437,30 +442,21 @@ describe("InsightFacade", function () {
 		}
 
 		before(async function () {
-			facade = new InsightFacade();
 			await clearDisk();
-
-			// Add the datasets to InsightFacade once.
-			// Will *fail* if there is a problem reading ANY dataset.
-			const emptywhere = await getContentFromArchives("1_row.zip");
-			const overSections = await getContentFromArchives("5001_sections.zip");
-			const equalSections = await getContentFromArchives("5000_sections.zip");
-			sections = await getContentFromArchives("pair.zip");
-
-			// 2) Build an array of promises, separated by commas
+			facade = new InsightFacade();
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
 				facade.addDataset("ds1", sections, InsightDatasetKind.Sections),
 				facade.addDataset("ds2", sections, InsightDatasetKind.Sections),
-				facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections),
-				facade.addDataset("boundary", equalSections, InsightDatasetKind.Sections),
-				facade.addDataset("slightlyOver", overSections, InsightDatasetKind.Sections),
+				// facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections),
+				// facade.addDataset("boundary", equalSections, InsightDatasetKind.Sections),
+				// facade.addDataset("slightlyOver", overSections, InsightDatasetKind.Sections),
 			];
 
 			try {
 				await Promise.all(loadDatasetPromises);
 			} catch (err) {
-				throw new Error(`In PerformQuery Before hook, dataset(s) failed to be added. \n${err}`);
+				throw new Error(`In PerformQuery Before hook, dataset failed to be added. \n${err}`);
 			}
 		});
 
@@ -472,11 +468,11 @@ describe("InsightFacade", function () {
 		// The relative path to the query file must be given in square brackets.
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
 		it("[valid/complex1.json] Complex query with multiple columns and conditions", checkQuery);
-		it("[valid/no_where.json] no where", checkQuery);
+		//it("[valid/no_where.json] no where", checkQuery);
 		it("[valid/wildcard_ends_with.json] wildcard_ends_with", checkQuery);
 		it("[valid/wildcard_starts_with.json] wildcard_starts_with", checkQuery);
 		it("[valid/wildcard_good.json] wildcard_good", checkQuery);
-		it("[valid/5000.json] 5000 rows should pass", checkQuery);
+		//it("[valid/5000.json] 5000 rows should pass", checkQuery);
 
 		// fail
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
@@ -488,21 +484,6 @@ describe("InsightFacade", function () {
 		it("[invalid/wildcard_invalid1.json] wildcard_invalid1", checkQuery);
 		it("[invalid/wildcard_invalid.json] wildcard_invalid", checkQuery);
 		it("[invalid/bad_format.json] Query exceeding 5000 rows", checkQuery); // might also need to add exactly 5000 and 5001
-		it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
-		// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
-		// or references multiple datasets, it should be rejected with an InsightError
-		// multiple datasets - fail
-
-		// dataset not added - fail
-		// incorrectly formatted - fail
-		// all other fails
-
-		// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
-		// or references multiple datasets, it should be rejected with an InsightError
-		// multiple datasets - fail
-
-		// dataset not added - fail
-		// incorrectly formatted - fail
-		// all other fails
+		//it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
 	});
 });

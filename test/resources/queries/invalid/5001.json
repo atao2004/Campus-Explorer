@@ -1,15 +1,11 @@
 {
-  "title": "no where",
+  "title": "slighlty over",
 "input": {
   "WHERE": {},
   "OPTIONS": {
     "COLUMNS": ["slightlyOver"]
   }
 },
-  "errorExpected": false,
-  "expected" : [
-      {
-          "sections_avg": 94.44
-      }
-  ]
+  "errorExpected": true,
+  "expected" : "ResultTooLargeError"
 }
