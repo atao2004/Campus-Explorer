@@ -1,0 +1,15 @@
+{
+  "title": "5000",
+"input": {
+  "WHERE": {},
+  "OPTIONS": {
+    "COLUMNS": ["boundary"]
+  }
+},
+  "errorExpected": false,
+  "expected" : [
+      {
+          "sections_avg": 94.44
+      }
+  ]
+}

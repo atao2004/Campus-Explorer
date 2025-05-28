@@ -30,12 +30,11 @@ describe("InsightFacade", function () {
 		await clearDisk();
 	});
 
-	beforeEach("fresh facade & empty disk", async () => {
-		await clearDisk(); //
-		facade = new InsightFacade(); //
-	});
-
 	describe("AddDataset", function () {
+		beforeEach("fresh facade & empty disk", async () => {
+			await clearDisk(); //
+			facade = new InsightFacade(); //
+		});
 		// invalid dataset ids
 		it("should reject with  an empty dataset id", async function () {
 			try {
@@ -280,14 +279,6 @@ describe("InsightFacade", function () {
 	});
 
 	describe("removeDataset()", () => {
-		before(async function () {
-			// This block runs once and loads the datasets.
-			sections = await getContentFromArchives("pair.zip");
-
-			// Just in case there is anything hanging around from a previous run of the test suite
-			await clearDisk();
-		});
-
 		beforeEach("fresh facade & empty disk", async () => {
 			await clearDisk(); //
 			facade = new InsightFacade(); //
@@ -334,11 +325,11 @@ describe("InsightFacade", function () {
 		it("should remove a dataset that was previously added", async () => {
 			// 1) add
 			const addResult = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-			expect(addResult).to.equal("ubc");
+			expect(addResult).to.equal(["ubc"]);
 
 			// 2) remove
 			const removeResult = await facade.removeDataset("ubc");
-			expect(removeResult).to.equal("ubc");
+			expect(removeResult).to.deep.equal("ubc");
 
 			// 3) after removal, querying should behave as if it was never added
 			try {
@@ -376,7 +367,7 @@ describe("InsightFacade", function () {
 				await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
 				await facade.removeDataset("qwerty");
 				const secondAdd = await facade.addDataset("qwerty", sections, InsightDatasetKind.Sections);
-				expect(secondAdd).to.equal("qwerty");
+				expect(secondAdd).to.deep.equal(["qwerty"]);
 			} catch (err) {
 				expect.fail(`addDataset should not have thrown, but threw ${err}`);
 			}
@@ -397,23 +388,21 @@ describe("InsightFacade", function () {
 			} catch (err) {
 				expect.fail(`addDataset should not have thrown, but threw ${err}`);
 			}
-
-			return expect(facade.listDatasets()).to.eventually.be.deep.equals([
-				{
-					id: "ubc",
-					kind: InsightDatasetKind.Sections,
-					numRows: 1,
-				},
-				{
-					id: "ubc2",
-					kind: InsightDatasetKind.Sections,
-					numRows: 2,
-				},
+			const list = await facade.listDatasets();
+			// We expect exactly two entries, but order may vary:
+			expect(list).to.have.length(2);
+			expect(list).to.deep.include.members([
+				{ id: "ubc", kind: InsightDatasetKind.Sections, numRows: 1 },
+				{ id: "ubc2", kind: InsightDatasetKind.Sections, numRows: 2 },
 			]);
 		});
 	});
 
 	describe("PerformQuery", function () {
+		beforeEach("fresh facade & empty disk", async () => {
+			await clearDisk(); //
+			facade = new InsightFacade(); //
+		});
 		/**
 		 * Loads the TestQuery specified in the test name and asserts the behaviour of performQuery.
 		 *
@@ -438,7 +427,12 @@ describe("InsightFacade", function () {
 				}
 				// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
 				// to determine what to put here :)
-				expect(result).to.deep.equal(expected); // might need to use members.equals + length.equals
+				//expect(result).to.deep.equal(expected); // might need to use members.equals + length.equals
+
+				expect(result.length).to.equal((expected as InsightResult[]).length);
+
+				expect(result).to.have.deep.members(expected as InsightResult[]);
+
 				// passing test cases
 				// test the boundaries of the ResultTooLargeError
 				// test 5000 - pass
@@ -470,8 +464,19 @@ describe("InsightFacade", function () {
 
 			// Add the datasets to InsightFacade once.
 			// Will *fail* if there is a problem reading ANY dataset.
+			const emptywhere = await getContentFromArchives("1_row.zip");
+			const overSections = await getContentFromArchives("5001_sections.zip");
+			const equalSections = await getContentFromArchives("5000_sections.zip");
+			sections = await getContentFromArchives("pair.zip");
+
+			// 2) Build an array of promises, separated by commas
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
+				facade.addDataset("ds1", sections, InsightDatasetKind.Sections),
+				facade.addDataset("ds2", sections, InsightDatasetKind.Sections),
+				facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections),
+				facade.addDataset("boundary", equalSections, InsightDatasetKind.Sections),
+				facade.addDataset("slightlyOver", overSections, InsightDatasetKind.Sections),
 			];
 
 			try {
@@ -479,15 +484,6 @@ describe("InsightFacade", function () {
 			} catch (err) {
 				throw new Error(`In PerformQuery Before hook, dataset(s) failed to be added. \n${err}`);
 			}
-		});
-
-		beforeEach(async () => {
-			await facade.addDataset("ds1", sections, InsightDatasetKind.Sections);
-			await facade.addDataset("ds2", sections, InsightDatasetKind.Sections);
-			const emptywhere = await getContentFromArchives("1_row.zip");
-
-			await facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections);
-			//await facade.addDataset("ds2", sections, InsightDatasetKind.Sections);
 		});
 
 		after(async function () {
@@ -502,6 +498,7 @@ describe("InsightFacade", function () {
 		it("[valid/wildcard_ends_with.json] wildcard_ends_with", checkQuery);
 		it("[valid/wildcard_starts_with.json] wildcard_starts_with", checkQuery);
 		it("[valid/wildcard_good.json] wildcard_good", checkQuery);
+		it("[valid/5000.json] 5000 rows should pass", checkQuery);
 
 		// fail
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
@@ -513,6 +510,7 @@ describe("InsightFacade", function () {
 		it("[invalid/wildcard_invalid1.json] wildcard_invalid1", checkQuery);
 		it("[invalid/wildcard_invalid.json] wildcard_invalid", checkQuery);
 		it("[invalid/bad_format.json] Query exceeding 5000 rows", checkQuery); // might also need to add exactly 5000 and 5001
+		it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
 		// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
 		// or references multiple datasets, it should be rejected with an InsightError
 		// multiple datasets - fail
