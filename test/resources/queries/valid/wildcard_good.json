@@ -1,0 +1,31 @@
+{
+    "title": "Wildcard exact match (*cpsc*)",
+    "input": {
+      "WHERE": {
+        "IS": { "ds_title": "*CPSC*" }
+      },
+      "OPTIONS": {
+        "COLUMNS": ["sections_title", "sections_instructor"],
+        "ORDER": "sections_title"
+      }
+    },
+    "errorExpected": false,
+    "expected": [
+        { "sections_title": "sftwr constructn", "sections_instructor": "" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "allen, meghan" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "allen, meghan" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "feeley, michael" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "hutchinson, norman" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "allen, meghan" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "" },
+        { "sections_title": "sftwr constructn", "sections_instructor": "carter, paul martin" }
+      ]      
+  }
+  

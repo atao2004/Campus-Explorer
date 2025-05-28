@@ -1,0 +1,12 @@
+{
+    "title": "Query with extra key",
+    "input": {
+      "WHERE": {},
+      "OPTIONS": {
+        "COLUMNS": ["sections_uuid"]
+      },
+      "EXTRA": { "hi": "bye" }
+    },
+    "errorExpected": true,
+    "expected": "InsightError"
+  }

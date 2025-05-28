@@ -2,6 +2,7 @@ import { IInsightFacade, InsightDatasetKind, InsightResult, NotFoundError } from
 import InsightFacade from "../../src/controller/InsightFacade";
 import { clearDisk, getContentFromArchives, loadTestQuery } from "../TestUtil";
 import { InsightError } from "../../src/controller/IInsightFacade";
+import { ResultTooLargeError } from "../../src/controller/IInsightFacade";
 
 import { expect, use } from "chai";
 import chaiAsPromised from "chai-as-promised";
@@ -431,15 +432,18 @@ describe("InsightFacade", function () {
 			let result: InsightResult[] = []; // dummy value before being reassigned
 			try {
 				result = await facade.performQuery(input);
-				expect(result).to.deep.equal(expected);
 			} catch (err) {
 				if (!errorExpected) {
 					expect.fail(`performQuery threw unexpected error: ${err}`);
 				}
 				// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
 				// to determine what to put here :)
-
+				expect(result).to.deep.equal(expected); // might need to use members.equals + length.equals
 				// passing test cases
+				// test the boundaries of the ResultTooLargeError
+				// test 5000 - pass
+
+				// one dataset - pass
 
 				// return expect.fail("Write your assertion(s) here.");
 			}
@@ -448,16 +452,17 @@ describe("InsightFacade", function () {
 			}
 			// TODO: replace this failing assertion with your assertions. You will need to reason about the code in this function
 			// to determine what to put here :)
-			return expect.fail("Write your assertion(s) here.");
+			//return expect.fail("Write your assertion(s) here.");
 			// test the boundaries of the ResultTooLargeError
-			// test 5000 - pass
 			// test 5001 - fail
-			// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
-			// or references multiple datasets, it should be rejected with an InsightError
-			// one dataset - pass
-			// multiple datasets - fail
-			// dataset not added - fail
-			// incorrectly formatted - fail
+			if (expected === "ResultTooLargeError") {
+				expect(errorExpected).to.be.instanceOf(ResultTooLargeError);
+			} else if (expected === "InsightError") {
+				expect(errorExpected).to.be.instanceOf(InsightError);
+			} else {
+				expect.fail("Unexpected error");
+			}
+			return;
 		}
 
 		before(async function () {
@@ -476,6 +481,15 @@ describe("InsightFacade", function () {
 			}
 		});
 
+		beforeEach(async () => {
+			await facade.addDataset("ds1", sections, InsightDatasetKind.Sections);
+			await facade.addDataset("ds2", sections, InsightDatasetKind.Sections);
+			const emptywhere = await getContentFromArchives("1_row.zip");
+
+			await facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections);
+			//await facade.addDataset("ds2", sections, InsightDatasetKind.Sections);
+		});
+
 		after(async function () {
 			await clearDisk();
 		});
@@ -483,6 +497,36 @@ describe("InsightFacade", function () {
 		// Examples demonstrating how to test performQuery using the JSON Test Queries.
 		// The relative path to the query file must be given in square brackets.
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
+		it("[valid/complex1.json] Complex query with multiple columns and conditions", checkQuery);
+		it("[valid/no_where.json] no where", checkQuery);
+		it("[valid/wildcard_ends_with.json] wildcard_ends_with", checkQuery);
+		it("[valid/wildcard_starts_with.json] wildcard_starts_with", checkQuery);
+		it("[valid/wildcard_good.json] wildcard_good", checkQuery);
+
+		// fail
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
+		it("[invalid/missing_options.json] Query missing OPTIONS", checkQuery);
+		it("[invalid/two_datasets_ref.json] Query referencing two datasets", checkQuery);
+		it("[invalid/non_existant_ds.json] Query referencing two datasets", checkQuery);
+		it("[invalid/malformed.json] Query with extra top-level key", checkQuery);
+		it("[invalid/wildcard_invalid_notstring.json] Query with wildcard invalid not string", checkQuery);
+		it("[invalid/wildcard_invalid1.json] wildcard_invalid1", checkQuery);
+		it("[invalid/wildcard_invalid.json] wildcard_invalid", checkQuery);
+		it("[invalid/bad_format.json] Query exceeding 5000 rows", checkQuery); // might also need to add exactly 5000 and 5001
+		// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
+		// or references multiple datasets, it should be rejected with an InsightError
+		// multiple datasets - fail
+
+		// dataset not added - fail
+		// incorrectly formatted - fail
+		// all other fails
+
+		// If a query is incorrectly formatted, references a dataset not added (in memory or on disk),
+		// or references multiple datasets, it should be rejected with an InsightError
+		// multiple datasets - fail
+
+		// dataset not added - fail
+		// incorrectly formatted - fail
+		// all other fails
 	});
 });

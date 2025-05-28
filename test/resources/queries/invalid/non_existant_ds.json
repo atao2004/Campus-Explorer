@@ -1,0 +1,13 @@
+{
+    "title": "Query on non-existent dataset",
+    "input": {
+      "WHERE": {
+        "LT": { "lmao": 10 }
+      },
+      "OPTIONS": {
+        "COLUMNS": ["lmao"]
+      }
+    },
+    "errorExpected": true,
+    "expected": "InsightError"
+  }

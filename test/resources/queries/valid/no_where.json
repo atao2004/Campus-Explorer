@@ -1,0 +1,15 @@
+{
+    "title": "no where",
+	"input": {
+    "WHERE": {},
+    "OPTIONS": {
+      "COLUMNS": ["emptywhere_avg"]
+    }
+},
+    "errorExpected": false,
+    "expected" : [
+        {
+            "sections_avg": 94.44
+        }
+    ]
+  }
