@@ -2,7 +2,7 @@
     "title": "Wildcard applied to not string field",
     "input": {
       "WHERE": {
-        "IS": { "ds_avg": "*10*" }
+        "IS": { "sections_avg": "*10*" }
       },
       "OPTIONS": {
         "COLUMNS": ["sections_avg"]

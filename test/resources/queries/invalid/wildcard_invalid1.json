@@ -1,8 +1,8 @@
 {
-    "title": "Multiple asterisks (***cpsc***) – invalid syntax",
+    "title": "Multiple asterisks (***cpsc***) invalid syntax",
     "input": {
       "WHERE": {
-        "IS": { "ds_dept": "***cpsc***" }
+        "IS": { "sections_dept": "***cpsc***" }
       },
       "OPTIONS": {
         "COLUMNS": ["sections_dept"]

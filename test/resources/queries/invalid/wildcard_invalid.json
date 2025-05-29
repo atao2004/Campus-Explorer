@@ -1,8 +1,8 @@
 {
-    "title": "Wildcard in middle (c*psc) – invalid syntax",
+    "title": "Wildcard in middle (c*psc) invalid syntax",
     "input": {
       "WHERE": {
-        "IS": { "ds_title": "c*psc" }
+        "IS": { "sections_title": "c*psc" }
       },
       "OPTIONS": {
         "COLUMNS": ["sections_title"]

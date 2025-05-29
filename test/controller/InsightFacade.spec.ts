@@ -468,11 +468,11 @@ describe("InsightFacade", function () {
 		// The relative path to the query file must be given in square brackets.
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
 		it("[valid/complex1.json] Complex query with multiple columns and conditions", checkQuery);
-		it("[valid/no_where.json] no where", checkQuery);
 		it("[valid/wildcard_ends_with.json] wildcard_ends_with", checkQuery);
-		it("[valid/wildcard_starts_with.json] wildcard_starts_with", checkQuery);
+		it("[valid/wildcard_start_with.json] wildcard_start_with", checkQuery);
 		it("[valid/wildcard_good.json] wildcard_good", checkQuery);
 		it("[valid/5000.json] 5000 rows should pass", checkQuery);
+		it("[valid/no_string_in_IS.json] no_string_in_IS", checkQuery);
 
 		// fail
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
@@ -489,17 +489,24 @@ describe("InsightFacade", function () {
 		it("[invalid/wildcard_invalid.json] wildcard_invalid", checkQuery);
 		it("[invalid/bad_format.json] Query exceeding 5000 rows", checkQuery); // might also need to add exactly 5000 and 5001
 		it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
-		it("[invalid/eqinvalid.json] Query with empty WHERE", checkQuery);
-		it("[invalid/eqwrongkey.json] Query with empty WHERE", checkQuery);
-		it("[invalid/isinvalid.json] Query with empty WHERE", checkQuery);
-		it("[invalid/gtnotnum.json] Query with empty WHERE", checkQuery);
-		it("[invalid/or_not_arr.json] Query with empty WHERE", checkQuery);
-		it("[invalid/non_exist_field.json] Query with empty WHERE", checkQuery);
-		it("[invalid/order_outside_columns.json] Query with empty WHERE", checkQuery);
-		it("[invalid/missing_options.json] Query with empty WHERE", checkQuery);
-		it("[invalid/nocolumns.json] Query with empty WHERE", checkQuery);
-		it("[invalid/random_column.json] Query with empty WHERE", checkQuery);
-		it("[invalid/no_where.json] Query with empty WHERE", checkQuery);
-		it("[invalid/isnotastring.json] Query with empty WHERE", checkQuery);
+		it("[invalid/eqinvalid.json] eqinvalid", checkQuery);
+		it("[invalid/eqwrongkey.json] eqwrongkey", checkQuery);
+		it("[invalid/isinvalid.json] isinvalid", checkQuery);
+		it("[invalid/gtnotnum.json] gtnotnum", checkQuery);
+		it("[invalid/or_not_arr.json] or_not_arr", checkQuery);
+		it("[invalid/non_exist_field.json] non_exist_field", checkQuery);
+		it("[invalid/order_outside_columns.json] order_outside_columns", checkQuery);
+		it("[invalid/missing_options.json] missing_options", checkQuery);
+		it("[invalid/nocolumns.json] nocolumns", checkQuery);
+		it("[invalid/random_column.json]random_column", checkQuery);
+		it("[invalid/no_where.json] Query with no_where", checkQuery);
+		it("[invalid/isnotastring.json] Query with isnotastring", checkQuery);
+		it("[invalid/too_many_results.json] too_many_results", checkQuery);
+		it("[invalid/two_datasetswhere.json] two_datasetswhere", checkQuery);
+		it("[invalid/no_option.json] no_options", checkQuery);
+		it("[invalid/ORempty.json] empty OR", checkQuery);
+		it("[invalid/emptyNot.json] empty NOT", checkQuery);
+		it("[invalid/emptyLT.json] empty LT", checkQuery);
+		it("[invalid/ISempty.json] empty IS", checkQuery);
 	});
 });

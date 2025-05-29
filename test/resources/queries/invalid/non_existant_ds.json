@@ -5,7 +5,7 @@
         "LT": { "lmao": 10 }
       },
       "OPTIONS": {
-        "COLUMNS": ["lmao"]
+        "COLUMNS": ["lmao_avg", "lmao_dept"]
       }
     },
     "errorExpected": true,

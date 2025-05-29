@@ -3,7 +3,7 @@
     "input": {
       "WHERE": {},
       "OPTIONS": {
-        "COLUMNS": ["sections_uuid", "what_uuid"]
+        "COLUMNS": ["sections_uuid", "boundary_uuid"]
       }
     },
     "errorExpected": true,

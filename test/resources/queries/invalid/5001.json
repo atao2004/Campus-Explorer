@@ -1,11 +1,15 @@
 {
-  "title": "slighlty over",
-"input": {
-  "WHERE": {},
-  "OPTIONS": {
-    "COLUMNS": ["slightlyOver"]
-  }
-},
+  "title": "5001 fail",
+  "input": {
+    "WHERE": {
+      "LT": {
+        "slightlyOver_year": 5001
+      }
+    },
+    "OPTIONS": {
+      "COLUMNS": ["slightlyOver_year"]
+    }
+  },
   "errorExpected": true,
-  "expected" : "ResultTooLargeError"
+  "expected": "ResultTooLargeError"
 }
