@@ -508,5 +508,9 @@ describe("InsightFacade", function () {
 		it("[invalid/emptyNot.json] empty NOT", checkQuery);
 		it("[invalid/emptyLT.json] empty LT", checkQuery);
 		it("[invalid/ISempty.json] empty IS", checkQuery);
+		it("[invalid/column_empty_string.json] empty column string", checkQuery);
+		it("[invalid/negatedinvalid.json] negateinvalid", checkQuery);
+		// empty NOT
+		// empty input
 	});
 });

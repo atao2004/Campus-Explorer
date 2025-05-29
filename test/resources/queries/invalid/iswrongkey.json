@@ -2,7 +2,7 @@
     "input": {
       "WHERE": {
         "IS": {
-            "sections_avg": 95
+            "sections_avg": 50
         }
       },
       "OPTIONS": {
