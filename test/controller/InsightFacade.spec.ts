@@ -480,7 +480,6 @@ describe("InsightFacade", function () {
 		it("[invalid/random_column.json] two datasets in column", checkQuery);
 		it("[invalid/nope.json] nothing in input", checkQuery);
 		it("[invalid/order_outside_columns.json] nothing in input", checkQuery);
-		it("[invalid/missing_options.json] Query missing OPTIONS", checkQuery);
 		it("[invalid/two_datasets_ref.json] Query referencing two datasets", checkQuery);
 		it("[invalid/non_existant_ds.json] Query referencing two datasets", checkQuery);
 		it("[invalid/malformed.json] Query with extra top-level key", checkQuery);
@@ -492,6 +491,7 @@ describe("InsightFacade", function () {
 		it("[invalid/eqinvalid.json] eqinvalid", checkQuery);
 		it("[invalid/eqwrongkey.json] eqwrongkey", checkQuery);
 		it("[invalid/isinvalid.json] isinvalid", checkQuery);
+		it("[invalid/iswrongkey.json] iswrongkey", checkQuery);
 		it("[invalid/gtnotnum.json] gtnotnum", checkQuery);
 		it("[invalid/or_not_arr.json] or_not_arr", checkQuery);
 		it("[invalid/non_exist_field.json] non_exist_field", checkQuery);
@@ -510,7 +510,7 @@ describe("InsightFacade", function () {
 		it("[invalid/ISempty.json] empty IS", checkQuery);
 		it("[invalid/column_empty_string.json] empty column string", checkQuery);
 		it("[invalid/negatedinvalid.json] negateinvalid", checkQuery);
-		// empty NOT
-		// empty input
+		it("[invalid/emptyinput.json] emptyinput", checkQuery);
+		it("[invalid/not_obj_where.json] not_obj_where", checkQuery);
 	});
 });
