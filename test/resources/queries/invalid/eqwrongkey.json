@@ -1,0 +1,14 @@
+{
+    "input": {
+      "WHERE": {
+        "EQ": {
+            "sections_uuid": 91234
+        }
+      },
+      "OPTIONS": {
+        "COLUMNS": ["sections_uuid"]
+      }
+    },
+    "errorExpected": true,
+    "expected": "InsightError"
+  }

@@ -21,16 +21,16 @@ describe("InsightFacade", function () {
 
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
-	// let emptywhere: string;
-	// let overSections: string;
-	// let equalSections: string;
+	let emptywhere: string;
+	let overSections: string;
+	let equalSections: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
-		// emptywhere = await getContentFromArchives("1_row.zip");
-		// overSections = await getContentFromArchives("5001_sections.zip");
-		// equalSections = await getContentFromArchives("5000_sections.zip");
+		emptywhere = await getContentFromArchives("1_row.zip");
+		overSections = await getContentFromArchives("5001_sections.zip");
+		equalSections = await getContentFromArchives("5000_sections.zip");
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
 	});
@@ -180,7 +180,7 @@ describe("InsightFacade", function () {
 			}
 		});
 		it("only one valid section, rest is junk", async () => {
-			const content = await getContentFromArchives("only_one_valid_section1.zip");
+			const content = await getContentFromArchives("only_one_valid_section.zip");
 			try {
 				const ids = await facade.addDataset("uoft", content, InsightDatasetKind.Sections);
 				expect(ids).to.deep.equal(["uoft"]);
@@ -448,9 +448,9 @@ describe("InsightFacade", function () {
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
 				facade.addDataset("ds1", sections, InsightDatasetKind.Sections),
 				facade.addDataset("ds2", sections, InsightDatasetKind.Sections),
-				// facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections),
-				// facade.addDataset("boundary", equalSections, InsightDatasetKind.Sections),
-				// facade.addDataset("slightlyOver", overSections, InsightDatasetKind.Sections),
+				facade.addDataset("emptywhere", emptywhere, InsightDatasetKind.Sections),
+				facade.addDataset("boundary", equalSections, InsightDatasetKind.Sections),
+				facade.addDataset("slightlyOver", overSections, InsightDatasetKind.Sections),
 			];
 
 			try {
@@ -468,14 +468,18 @@ describe("InsightFacade", function () {
 		// The relative path to the query file must be given in square brackets.
 		it("[valid/simple.json] SELECT dept, avg WHERE avg > 97", checkQuery);
 		it("[valid/complex1.json] Complex query with multiple columns and conditions", checkQuery);
-		//it("[valid/no_where.json] no where", checkQuery);
+		it("[valid/no_where.json] no where", checkQuery);
 		it("[valid/wildcard_ends_with.json] wildcard_ends_with", checkQuery);
 		it("[valid/wildcard_starts_with.json] wildcard_starts_with", checkQuery);
 		it("[valid/wildcard_good.json] wildcard_good", checkQuery);
-		//it("[valid/5000.json] 5000 rows should pass", checkQuery);
+		it("[valid/5000.json] 5000 rows should pass", checkQuery);
 
 		// fail
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
+		it("[invalid/two_datasetswhere.json] where has two datasets", checkQuery);
+		it("[invalid/random_column.json] two datasets in column", checkQuery);
+		it("[invalid/nope.json] nothing in input", checkQuery);
+		it("[invalid/order_outside_columns.json] nothing in input", checkQuery);
 		it("[invalid/missing_options.json] Query missing OPTIONS", checkQuery);
 		it("[invalid/two_datasets_ref.json] Query referencing two datasets", checkQuery);
 		it("[invalid/non_existant_ds.json] Query referencing two datasets", checkQuery);
@@ -484,6 +488,18 @@ describe("InsightFacade", function () {
 		it("[invalid/wildcard_invalid1.json] wildcard_invalid1", checkQuery);
 		it("[invalid/wildcard_invalid.json] wildcard_invalid", checkQuery);
 		it("[invalid/bad_format.json] Query exceeding 5000 rows", checkQuery); // might also need to add exactly 5000 and 5001
-		//it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
+		it("[invalid/5001.json] Query for 5001 rows", checkQuery); // 5001
+		it("[invalid/eqinvalid.json] Query with empty WHERE", checkQuery);
+		it("[invalid/eqwrongkey.json] Query with empty WHERE", checkQuery);
+		it("[invalid/isinvalid.json] Query with empty WHERE", checkQuery);
+		it("[invalid/gtnotnum.json] Query with empty WHERE", checkQuery);
+		it("[invalid/or_not_arr.json] Query with empty WHERE", checkQuery);
+		it("[invalid/non_exist_field.json] Query with empty WHERE", checkQuery);
+		it("[invalid/order_outside_columns.json] Query with empty WHERE", checkQuery);
+		it("[invalid/missing_options.json] Query with empty WHERE", checkQuery);
+		it("[invalid/nocolumns.json] Query with empty WHERE", checkQuery);
+		it("[invalid/random_column.json] Query with empty WHERE", checkQuery);
+		it("[invalid/no_where.json] Query with empty WHERE", checkQuery);
+		it("[invalid/isnotastring.json] Query with empty WHERE", checkQuery);
 	});
 });

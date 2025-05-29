@@ -1,0 +1,9 @@
+{
+	"title": "or not arr",
+	"input": {
+		"WHERE": {
+		}
+	},
+    "errorExpected": true,
+    "expected": "InsightError"
+}

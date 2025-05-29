@@ -1,30 +1,55 @@
 {
     "input" : {
-    "WHERE": {
-        "AND": [
-            { "EQ": { "sections_fail": 0 } },
-            {
-      "OR": [
-        {
+        "WHERE": {
           "AND": [
-            { "GT":  { "sections_avg": 90 } },
-            { "IS":  { "sections_dept": "adhe" } }
+            {
+              "IS": {
+                "sections_title": "sftwr constructn"
+              }
+            },
+            {
+              "NOT": {
+                "IS": {
+                  "sections_id": "*3*"
+                }
+              }
+            },
+            {
+              "OR": [
+                {
+                  "LT": {
+                    "sections_avg": 70
+                  }
+                },
+                {
+                  "GT": {
+                    "sections_avg": 90
+                  }
+                },
+                {
+                  "EQ": {
+                    "sections_avg": 80
+                  }
+                }
+              ]
+            }
           ]
         },
-        {"LT": { "sections_avg": 60 }},
-        { "EQ": { "sections_avg": 95 } }
-      ]}
-    ]
-    },
-    "OPTIONS": {
-      "COLUMNS": ["sections_dept","sections_id","sections_avg"],
-      "ORDER":   "sections_avg"
-    },
+        "OPTIONS": {
+          "COLUMNS": [
+            "sections_uuid",
+            "sections_id",
+            "sections_title",
+            "sections_instructor",
+            "sections_dept",
+            "sections_year",
+            "sections_avg",
+            "sections_pass",
+            "sections_fail",
+            "sections_audit"
+          ]
+        }
+      },
     "errorExpected": false,
-    "expected": [
-{"sections_dept":"psyc","sections_id":"315","sections_avg":50},{"sections_dept":"chbe","sections_id":"474","sections_avg":50},{"sections_dept":"mech","sections_id":"431","sections_avg":53.86},{"sections_dept":"phar","sections_id":"435","sections_avg":55},{"sections_dept":"hist","sections_id":"102","sections_avg":55.5},{"sections_dept":"civl","sections_id":"311","sections_avg":55.75},{"sections_dept":"civl","sections_id":"403","sections_avg":56.5},{"sections_dept":"fre","sections_id":"295","sections_avg":57.2},{"sections_dept":"dhyg","sections_id":"405","sections_avg":58.4},{"sections_dept":"wrds","sections_id":"150","sections_avg":58.92},{"sections_dept":"hist","sections_id":"102","sections_avg":59},{"sections_dept":"lled","sections_id":"200","sections_avg":59.23},{"sections_dept":"mech","sections_id":"224","sections_avg":59.4},{"sections_dept":"civl","sections_id":"410","sections_avg":59.5},{"sections_dept":"adhe","sections_id":"329","sections_avg":90.02},{"sections_dept":"adhe","sections_id":"412","sections_avg":90.16},{"sections_dept":"adhe","sections_id":"330","sections_avg":90.17},{"sections_dept":"adhe","sections_id":"412","sections_avg":90.18},{"sections_dept":"adhe","sections_id":"330","sections_avg":90.5},{"sections_dept":"adhe","sections_id":"330","sections_avg":90.72},{"sections_dept":"adhe","sections_id":"329","sections_avg":90.82},{"sections_dept":"adhe","sections_id":"330","sections_avg":90.85},{"sections_dept":"adhe","sections_id":"330","sections_avg":91.29},{"sections_dept":"adhe","sections_id":"330","sections_avg":91.33},{"sections_dept":"adhe","sections_id":"330","sections_avg":91.33},{"sections_dept":"adhe","sections_id":"330","sections_avg":91.48},{"sections_dept":"adhe","sections_id":"329","sections_avg":92.54},{"sections_dept":"adhe","sections_id":"329","sections_avg":93.33},{"sections_dept":"sowk","sections_id":"570","sections_avg":95},{"sections_dept":"rhsc","sections_id":"501","sections_avg":95},{"sections_dept":"psyc","sections_id":"501","sections_avg":95},
-{"sections_dept":"psyc","sections_id":"501","sections_avg":95},{"sections_dept":"obst","sections_id":"549","sections_avg":95},{"sections_dept":"nurs","sections_id":"424","sections_avg":95},{"sections_dept":"nurs","sections_id":"424","sections_avg":95},{"sections_dept":"musc","sections_id":"553","sections_avg":95},{"sections_dept":"musc","sections_id":"553","sections_avg":95},{"sections_dept":"musc","sections_id":"553","sections_avg":95},
-{"sections_dept":"musc","sections_id":"553","sections_avg":95},{"sections_dept":"musc","sections_id":"553","sections_avg":95},{"sections_dept":"musc","sections_id":"553","sections_avg":95},{"sections_dept":"mtrl","sections_id":"599","sections_avg":95},{"sections_dept":"mtrl","sections_id":"564","sections_avg":95},{"sections_dept":"mtrl","sections_id":"564","sections_avg":95},{"sections_dept":"math","sections_id":"532","sections_avg":95},{"sections_dept":"math","sections_id":"532","sections_avg":95},{"sections_dept":"kin","sections_id":"500","sections_avg":95},{"sections_dept":"kin","sections_id":"500","sections_avg":95},{"sections_dept":"kin","sections_id":"499","sections_avg":95},{"sections_dept":"epse","sections_id":"682","sections_avg":95},{"sections_dept":"epse","sections_id":"682","sections_avg":95},{"sections_dept":"epse","sections_id":"606","sections_avg":95},{"sections_dept":"edcp","sections_id":"473","sections_avg":95},{"sections_dept":"edcp","sections_id":"473","sections_avg":95},{"sections_dept":"econ","sections_id":"516","sections_avg":95},{"sections_dept":"econ","sections_id":"516","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"crwr","sections_id":"599","sections_avg":95},{"sections_dept":"cpsc","sections_id":"589","sections_avg":95},{"sections_dept":"cpsc","sections_id":"589","sections_avg":95},{"sections_dept":"cnps","sections_id":"535","sections_avg":95},{"sections_dept":"cnps","sections_id":"535","sections_avg":95},{"sections_dept":"bmeg","sections_id":"597","sections_avg":95},{"sections_dept":"bmeg","sections_id":"597","sections_avg":95},{"sections_dept":"adhe","sections_id":"329","sections_avg":96.11}
-       ]
-  }
+    "expected": [{"sections_uuid":"61095","sections_id":"210","sections_title":"sftwr constructn","sections_instructor":"murphy, gail","sections_dept":"cpsc","sections_year":2011,"sections_avg":69.6,"sections_pass":90,"sections_fail":9,"sections_audit":1},{"sections_uuid":"72332","sections_id":"210","sections_title":"sftwr constructn","sections_instructor":"carter, paul martin","sections_dept":"cpsc","sections_year":2010,"sections_avg":68.57,"sections_pass":52,"sections_fail":15,"sections_audit":0},{"sections_uuid":"83406","sections_id":"210","sections_title":"sftwr constructn","sections_instructor":"allen, meghan","sections_dept":"cpsc","sections_year":2012,"sections_avg":68.13,"sections_pass":68,"sections_fail":10,"sections_audit":0}]
 }
