@@ -2,6 +2,9 @@
 	"title": "no options",
 	"input": {
 		"WHERE": {
+			"IS": {
+				"sections_dept": "math"
+			}
 		}
 	},
     "errorExpected": true,
