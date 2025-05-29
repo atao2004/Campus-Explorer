@@ -503,7 +503,7 @@ describe("InsightFacade", function () {
 		it("[invalid/isnotastring.json] Query with isnotastring", checkQuery);
 		it("[invalid/too_many_results.json] too_many_results", checkQuery);
 		it("[invalid/two_datasetswhere.json] two_datasetswhere", checkQuery);
-		it("[invalid/no_option.json] no_options", checkQuery);
+		it("[invalid/no_options.json] no_options", checkQuery);
 		it("[invalid/ORempty.json] empty OR", checkQuery);
 		it("[invalid/emptyNot.json] empty NOT", checkQuery);
 		it("[invalid/emptyLT.json] empty LT", checkQuery);
