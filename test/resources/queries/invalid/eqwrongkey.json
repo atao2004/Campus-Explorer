@@ -1,14 +1,16 @@
 {
-    "input": {
-      "WHERE": {
-        "EQ": {
-            "sections_uuid": 91234
-        }
-      },
-      "OPTIONS": {
-        "COLUMNS": ["sections_uuid"]
-      }
-    },
-    "errorExpected": true,
-    "expected": "InsightError"
-  }
+	"title": "EQ a skey",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"sections_dept": 95
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": ["sections_dept", "sections_avg"],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
